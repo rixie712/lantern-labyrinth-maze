@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern Labyrinth — a torchlit maze game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud-bar">
+    <div id="game-title">🏮 Lantern Labyrinth</div>
+    <div class="hud-chip" id="chip-level"><span class="hud-label">Level</span><span class="hud-value" id="hud-level">1</span></div>
+    <div class="hud-chip" id="chip-time"><span class="hud-label">⏱ Time</span><span class="hud-value" id="hud-time">0:00.0</span></div>
+    <div class="hud-chip" id="chip-moves"><span class="hud-label">👣 Moves</span><span class="hud-value" id="hud-moves">0</span></div>
+    <div class="hud-chip" id="chip-keys"><span class="hud-label">🗝 Keys</span><span class="hud-value" id="hud-keys">0/1</span></div>
+    <div class="hud-chip" id="chip-hearts"><span class="hud-label">Hearts</span><span class="hud-value" id="hud-hearts">♥♥♥</span></div>
+    <div class="hud-chip" id="chip-gems"><span class="hud-label">◆ Gems</span><span class="hud-value" id="hud-gems">0</span></div>
+    <div class="hud-chip" id="chip-score"><span class="hud-label">Score</span><span class="hud-value" id="hud-score">0</span></div>
+  </header>
+  <main id="stage-row">
+    <section id="maze-stage">
+      <canvas id="maze-canvas" width="960" height="720"></canvas>
+      <div id="exit-compass">EXIT ➜</div>
+      <div id="toast"></div>
+      <div id="overlay">
+        <div id="overlay-card">
+          <h1 id="overlay-title">🏮 Lantern Labyrinth</h1>
+          <p id="overlay-text">Your lantern only lights what is near. Explore to fill the map,
+             find every golden key, dodge the patrollers, and reach the glowing exit.</p>
+          <ul id="overlay-features">
+            <li>🗺 A map that fills in as you explore</li>
+            <li>🗝 Locked doors, keys, gems and lantern oil</li>
+            <li>👁 Patrollers that chase — a wrong turn costs a heart</li>
+            <li>⏱ Every run timed and counted, level after level</li>
+          </ul>
+          <button id="overlay-button">▶ Start exploring</button>
+          <p id="overlay-controls">Move: WASD / arrow keys / click a corridor &nbsp;·&nbsp; Dash: Shift &nbsp;·&nbsp; Pause: P &nbsp;·&nbsp; Sound: M</p>
+        </div>
+      </div>
+    </section>
+    <aside id="side-panel">
+      <div id="map-header">
+        <span id="map-title">🗺 MAP</span>
+        <span id="map-explored">0% explored</span>
+      </div>
+      <canvas id="minimap-canvas" width="272" height="272"></canvas>
+      <div id="map-caption">The map fills as you explore. ★ is the exit.</div>
+      <div id="objective-box">
+        <div id="objective-title">Objective</div>
+        <div id="objective-text">Find the golden key, then reach the exit.</div>
+      </div>
+      <div id="legend">
+        <div class="legend-row"><span class="swatch swatch-you"></span> You, with your lantern</div>
+        <div class="legend-row"><span class="swatch swatch-exit"></span> Exit portal ★</div>
+        <div class="legend-row"><span class="swatch swatch-key"></span> Golden key &amp; locked door</div>
+        <div class="legend-row"><span class="swatch swatch-patroller"></span> Patroller — avoid it!</div>
+        <div class="legend-row"><span class="swatch swatch-gem"></span> Gem (+100) &nbsp;·&nbsp; oil widens your light</div>
+      </div>
+      <div id="button-row">
+        <button id="btn-new">↻ New maze</button>
+        <button id="btn-demo">🤖 Watch demo</button>
+        <button id="btn-pause">⏸ Pause</button>
+        <button id="btn-sound">🔊 Sound</button>
+      </div>
+      <div id="best-box">Best level reached: <span id="best-level">1</span></div>
+    </aside>
+  </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
