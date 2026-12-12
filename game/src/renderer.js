@@ -285,6 +285,13 @@ function drawLanternBearer(ctx, player, camera, timeMs) {
   ctx.fillRect(lx - 6, ly - 8, 12, 15);
   ctx.fillStyle = "#ffe9a8";
   ctx.fillRect(lx - 4, ly - 5, 8, 9);
+  // Dash stamina bar, shown while it refills.
+  if (player.stamina < 0.99) {
+    ctx.fillStyle = "rgba(0,0,0,0.55)";
+    ctx.fillRect(cx - 16, cy + 21, 32, 5);
+    ctx.fillStyle = "#7df0ff";
+    ctx.fillRect(cx - 15, cy + 22, 30 * player.stamina, 3);
+  }
 }
 
 function drawLanternGlow(ctx, player, camera, viewWidth, viewHeight, lightRadius) {
