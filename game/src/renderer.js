@@ -37,16 +37,39 @@ export function drawMazeScene(ctx, state, viewWidth, viewHeight) {
   }
   drawWallDecor(ctx, state, x0, y0, x1, y1, camera);
   drawFootprintTrail(ctx, trail, camera);
-  for (const gem of maze.gems) if (!gem.taken) drawGem(ctx, gem, camera, timeMs, fog);
-  for (const oil of maze.oils) if (!oil.taken) drawLanternOil(ctx, oil, camera, fog);
-  for (const key of maze.keys) if (!key.taken) drawGoldenKey(ctx, key, camera, timeMs, fog);
+  const revealed = (x, y) => pingReveals(state, x, y);
+  for (const gem of maze.gems) if (!gem.taken) drawGem(ctx, gem, camera, timeMs, fog, revealed(gem.x, gem.y));
+  for (const oil of maze.oils) if (!oil.taken) drawLanternOil(ctx, oil, camera, fog, revealed(oil.x, oil.y));
+  for (const key of maze.keys) if (!key.taken) drawGoldenKey(ctx, key, camera, timeMs, fog, revealed(key.x, key.y));
   drawExitPortal(ctx, maze.exit, camera, timeMs);
-  for (const foe of maze.patrollers) drawPatroller(ctx, foe, camera, timeMs, fog);
+  for (const foe of maze.patrollers) drawPatroller(ctx, foe, camera, timeMs, fog, revealed(foe.px, foe.py));
+  drawEchoPing(ctx, state, camera);
   drawLanternBearer(ctx, player, camera, timeMs);
   particles.draw(ctx, CELL_PIXELS, camera.x, camera.y);
   drawDustMotes(ctx, viewWidth, viewHeight, timeMs);
   drawLanternGlow(ctx, player, camera, viewWidth, viewHeight, state.lightRadius);
   return camera;
+}
+
+// Echo ping reveals entities within 7 cells while its ring is alive.
+function pingReveals(state, x, y) {
+  if (!state.ping) return false;
+  return Math.hypot(x + 0.5 - state.ping.x, y + 0.5 - state.ping.y) <= 7;
+}
+
+function drawEchoPing(ctx, state, camera) {
+  if (!state.ping) return;
+  const cx = (state.ping.x - camera.x) * CELL_PIXELS;
+  const cy = (state.ping.y - camera.y) * CELL_PIXELS;
+  for (let i = 0; i < 3; i++) {
+    const t = state.ping.age / 1.6 - i * 0.16;
+    if (t <= 0 || t >= 1) continue;
+    ctx.strokeStyle = `rgba(125,240,255,${0.75 * (1 - t)})`;
+    ctx.lineWidth = 3.5 - i;
+    ctx.beginPath();
+    ctx.arc(cx, cy, t * 7 * CELL_PIXELS, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 }
 
 function cellRect(x, y, camera) {
@@ -372,8 +395,8 @@ function drawFootprintTrail(ctx, trail, camera) {
   ctx.globalAlpha = 1;
 }
 
-function drawGem(ctx, gem, camera, timeMs, fog) {
-  if (!fog.isExplored(gem.x, gem.y)) return;
+function drawGem(ctx, gem, camera, timeMs, fog, revealed = false) {
+  if (!fog.isExplored(gem.x, gem.y) && !revealed) return;
   const [px, py] = cellRect(gem.x, gem.y, camera);
   const bob = Math.sin(timeMs / 320 + gem.x) * 3;
   const cx = px + CELL_PIXELS / 2;
@@ -397,8 +420,8 @@ function drawGem(ctx, gem, camera, timeMs, fog) {
   ctx.fill();
 }
 
-function drawLanternOil(ctx, oil, camera, fog) {
-  if (!fog.isExplored(oil.x, oil.y)) return;
+function drawLanternOil(ctx, oil, camera, fog, revealed = false) {
+  if (!fog.isExplored(oil.x, oil.y) && !revealed) return;
   const [px, py] = cellRect(oil.x, oil.y, camera);
   const cx = px + CELL_PIXELS / 2;
   const cy = py + CELL_PIXELS / 2;
@@ -414,8 +437,8 @@ function drawLanternOil(ctx, oil, camera, fog) {
   ctx.fill();
 }
 
-function drawGoldenKey(ctx, key, camera, timeMs, fog) {
-  if (!fog.isExplored(key.x, key.y)) return;
+function drawGoldenKey(ctx, key, camera, timeMs, fog, revealed = false) {
+  if (!fog.isExplored(key.x, key.y) && !revealed) return;
   const [px, py] = cellRect(key.x, key.y, camera);
   const bob = Math.sin(timeMs / 260) * 3;
   const cx = px + CELL_PIXELS / 2;
@@ -469,10 +492,19 @@ export function drawExitPortal(ctx, exit, camera, timeMs) {
   ctx.fillText("EXIT ★", cx, py - 6);
 }
 
-function drawPatroller(ctx, foe, camera, timeMs, fog) {
-  if (!fog.isExplored(Math.round(foe.px), Math.round(foe.py))) return;
+function drawPatroller(ctx, foe, camera, timeMs, fog, revealed = false) {
+  const explored = fog.isExplored(Math.round(foe.px), Math.round(foe.py));
+  if (!explored && !revealed) return;
   const cx = (foe.px - camera.x + 0.5) * CELL_PIXELS;
   const cy = (foe.py - camera.y + 0.5) * CELL_PIXELS + Math.sin(timeMs / 180 + foe.homeX) * 2;
+  if (revealed && !explored) {
+    // Ping-only sighting: a pulsing red warning ring through the fog.
+    ctx.strokeStyle = "rgba(255,51,85,0.9)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 21 + Math.sin(timeMs / 160) * 3, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.fillStyle = "rgba(0,0,0,0.4)";
   ctx.beginPath();
   ctx.ellipse(cx, cy + 15, 14, 5, 0, 0, Math.PI * 2);
@@ -516,6 +548,18 @@ function drawLanternBearer(ctx, player, camera, timeMs) {
   halo.addColorStop(1, "rgba(255,170,60,0)");
   ctx.fillStyle = halo;
   ctx.fillRect(cx - 46, cy - 46, 92, 92);
+  // Pulsing gold ring + label so the player is never lost in the maze.
+  ctx.strokeStyle = "rgba(255,217,122,0.95)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 15 + bob, 19 + Math.sin(timeMs / 280) * 2, 8, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.font = "bold 12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(13,19,48,0.85)";
+  ctx.fillRect(cx - 17, cy - 40, 34, 16);
+  ctx.fillStyle = "#ffd97a";
+  ctx.fillText("YOU", cx, cy - 28);
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   ctx.beginPath();
   ctx.ellipse(cx, cy + 17 + bob, 13, 5, 0, 0, Math.PI * 2);

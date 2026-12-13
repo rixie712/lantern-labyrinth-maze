@@ -44,6 +44,7 @@ export class AudioSynth {
   doorOpens() { this.tone(180, 0.55, "sawtooth", 0.07, 90); this.tone(660, 0.3, "triangle", 0.12, null, 0.25); }
   doorLocked() { this.tone(220, 0.14, "square", 0.1); this.tone(185, 0.18, "square", 0.1, null, 0.13); }
   patrollerSpotsYou() { this.tone(392, 0.22, "sawtooth", 0.09, 587); }
+  echoPing() { this.tone(1568, 0.5, "sine", 0.14, 1174); this.tone(2093, 0.4, "sine", 0.07, 1568, 0.12); }
   hurt() { this.tone(330, 0.35, "sawtooth", 0.16, 110); }
   levelComplete() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.4, "triangle", 0.18, null, i * 0.13)); }
   gameOver() { [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.45, "triangle", 0.16, null, i * 0.18)); }

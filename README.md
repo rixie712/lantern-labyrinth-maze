@@ -13,6 +13,8 @@ each level is a bigger, deeper maze with its own theme.
 - 🗺 A map that fills in as you explore, with the exit always starred
 - 🗝 Locked doors, golden keys, gems and lantern oil that widens your light
 - 👁 Patrollers that wander, spot you and chase — a wrong turn costs a heart
+- 🔔 Echo ping (Space/E): a bell ring that briefly reveals keys, gems and
+  patrollers within 7 cells through the fog, on a 6-second cooldown
 - ⏱ Timed, move-counted runs with par times, stars and score bonuses
 - 🤖 A demo bot that plays the maze itself, and click-to-move mouse control
 - 🔊 All sound synthesized with WebAudio — no audio files, no network
@@ -24,8 +26,8 @@ node serve.ts
 # then open http://localhost:8080
 ```
 
-Move with WASD / arrow keys or click a corridor. Shift dashes, P pauses,
-M mutes. The game is plain static files under `game/` — any static server
+Move with WASD / arrow keys or click a corridor. Shift dashes, Space/E
+fires the echo ping, P pauses, M mutes. The game is plain static files under `game/` — any static server
 works, and it plays fully offline.
 
 ## Hand it in

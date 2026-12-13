@@ -1,4 +1,5 @@
-// Lantern Labyrinth hand-in program (Node 22, standard library only).
+// Lantern Labyrinth — echo ping, keys, patrollers & fog map.
+// Hand-in program (Node 22, standard library only).
 // Copies the static game (game/) and its screenshots (screenshots/) into
 // /output and writes /output/dossier.json with the kit's buildDossier, the
 // summary the judge reads. Outside the grader, MAKEFUN_OUTPUT_DIR stands in
@@ -29,4 +30,5 @@ const caps: DossierCaps = {
 };
 const dossier = buildDossier(out, caps);
 writeFileSync(join(out, "dossier.json"), dossier);
-console.log(`Lantern Labyrinth: game, screenshots and dossier.json (${dossier.length} bytes) written to ${out}`);
+const entryTitle = "Lantern Labyrinth — echo ping, keys, patrollers & fog map";
+console.log(`${entryTitle}: game, screenshots and dossier.json (${dossier.length} bytes) written to ${out}`);

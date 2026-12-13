@@ -42,7 +42,7 @@ body {
   pointer-events: none;
 }
 #toast {
-  position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%);
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
   background: rgba(13, 19, 48, .94); color: #ffe9a8;
   border: 2px solid #ffc94d; border-radius: 12px;
   font-size: 21px; font-weight: 700; padding: 8px 22px;
@@ -76,20 +76,20 @@ body {
 
 /* ---------- side panel: the map that fills as you explore ---------- */
 #side-panel {
-  width: 304px; flex: none; padding: 14px 16px;
+  width: 304px; flex: none; padding: 10px 16px;
   background: linear-gradient(180deg, #1a2458, #0d1330);
   border-left: 2px solid #33407c;
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: column; gap: 7px;
 }
 #map-header { display: flex; justify-content: space-between; align-items: baseline; }
 #map-title { font-size: 22px; font-weight: 800; letter-spacing: 1px; color: #7df0ff; }
 #map-explored { font-size: 17px; font-weight: 700; color: #a8ffb0; }
-#minimap-canvas { width: 272px; height: 272px; background: #05081a; border: 2px solid #33407c; border-radius: 12px; }
+#minimap-canvas { width: 232px; height: 232px; align-self: center; background: #05081a; border: 2px solid #33407c; border-radius: 12px; }
 #map-caption { font-size: 14.5px; color: #9fb0e8; text-align: center; }
 #objective-box { background: #0d1330; border: 1.5px solid #ffc94d; border-radius: 12px; padding: 9px 13px; }
 #objective-title { font-size: 12px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #ffc94d; }
 #objective-text { font-size: 17.5px; font-weight: 600; line-height: 1.35; margin-top: 2px; }
-#legend { font-size: 15.5px; line-height: 1.5; color: #dfe6ff; }
+#legend { font-size: 14.5px; line-height: 1.42; color: #dfe6ff; }
 .legend-row { display: flex; align-items: center; gap: 9px; }
 .swatch { width: 16px; height: 16px; border-radius: 4px; flex: none; border: 1.5px solid rgba(255,255,255,.55); }
 .swatch-you { background: #ffd97a; border-radius: 50%; }
@@ -99,7 +99,7 @@ body {
 .swatch-gem { background: #5df2d6; transform: rotate(45deg); }
 #button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 2px; }
 #button-row button {
-  font-size: 15.5px; font-weight: 700; padding: 9px 4px;
+  font-size: 15px; font-weight: 700; padding: 7px 4px;
   background: #1c2757; color: #eef1ff;
   border: 1.5px solid #46579f; border-radius: 10px; cursor: pointer;
 }

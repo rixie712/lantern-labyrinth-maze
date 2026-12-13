@@ -35,6 +35,7 @@ const state = {
   trail: [],
   elapsed: 0, score: 0, hearts: 3, keysHeld: 0, keysFound: 0, gemsCollected: 0, frozen: false,
   lightRadius: 5.3, lightBoost: 0,
+  ping: null, pingCooldown: 0, // echo ping: {x, y, age} reveals nearby keys/foes
   invulnerable: 0, sparkTimer: 0,
   bestLevel: loadBestLevel(),
   camera: { x: 0, y: 0 },
@@ -68,6 +69,8 @@ function startLevel(level, keepScore = true) {
   state.keysFound = 0;
   state.gemsCollected = 0;
   state.lightBoost = 0;
+  state.ping = null;
+  state.pingCooldown = 0;
   state.invulnerable = 0;
   if (!keepScore) state.score = 0;
   state.bestLevel = Math.max(state.bestLevel, level);
@@ -152,6 +155,10 @@ addEventListener("keydown", (event) => {
   if ((event.code === "Enter" || event.code === "Space") && state.mode !== "playing") {
     overlayButton.click();
   }
+  if ((event.code === "Space" || event.code === "KeyE") && state.mode === "playing") {
+    event.preventDefault();
+    fireEchoPing();
+  }
   heldKeys.add(event.code);
 });
 addEventListener("keyup", (event) => heldKeys.delete(event.code));
@@ -173,6 +180,24 @@ canvas.addEventListener("click", (event) => {
     }
   }
 });
+
+// Echo ping: a bell-like ring that briefly reveals keys, gems and patrollers
+// within 7 cells, even through unexplored fog. 6-second cooldown.
+function fireEchoPing() {
+  if (state.pingCooldown > 0) {
+    hud.toast(`🔔 Echo ping recharging… ${Math.ceil(state.pingCooldown)}s`);
+    return;
+  }
+  audio.ensureStarted();
+  audio.echoPing();
+  state.ping = { x: state.player.px + 0.5, y: state.player.py + 0.5, age: 0 };
+  state.pingCooldown = 6;
+  const near = state.maze.patrollers.filter((f) =>
+    Math.hypot(f.px - state.player.px, f.py - state.player.py) <= 7).length;
+  hud.toast(near > 0
+    ? `🔔 Echo ping! ${near} patroller${near > 1 ? "s" : ""} nearby — watch the red rings!`
+    : "🔔 Echo ping! No patrollers nearby.");
+}
 
 function tryOpenDoor(x, y) {
   const door = state.maze.doors.find((d) => d.x === x && d.y === y && !d.open);
@@ -281,6 +306,11 @@ function updateGame(dt) {
   state.invulnerable = Math.max(0, state.invulnerable - dt);
   state.lightBoost = Math.max(0, state.lightBoost - dt);
   state.lightRadius = state.lightBoost > 0 ? 7.1 : 5.3;
+  state.pingCooldown = Math.max(0, state.pingCooldown - dt);
+  if (state.ping) {
+    state.ping.age += dt;
+    if (state.ping.age > 1.6) state.ping = null;
+  }
 
   const dashing = heldKeys.has("ShiftLeft") || heldKeys.has("ShiftRight");
   if (state.demo) demoBot.nextStep(state, isWalkable, dt);
@@ -352,7 +382,6 @@ function fitCanvasToStage() {
 function stageScreenshot(kind) {
   if (kind === "menu") {
     startLevel(1, false);
-    simulateDemoSteps(46);
     state.mode = "menu";
     showOverlay("🏮 Lantern Labyrinth",
       "Your lantern only lights what is near. Explore to fill the map, " +
@@ -364,12 +393,14 @@ function stageScreenshot(kind) {
     simulateDemoSteps(135);
     state.mode = "playing";
     hideOverlay();
+    stagePing();
   } else if (kind === "deep") {
     startLevel(5, false);
     state.score = 3980;
     simulateDemoSteps(205);
     state.mode = "playing";
     hideOverlay();
+    stagePing();
   } else if (kind === "win") {
     startLevel(2, false);
     state.score = 900;
@@ -378,6 +409,12 @@ function stageScreenshot(kind) {
   }
   state.frozen = true; // hold the staged moment still for the camera
   hud.update(state);
+}
+
+// Freeze an echo ping mid-ring so screenshots show the real mechanic.
+function stagePing() {
+  state.ping = { x: state.player.px + 0.5, y: state.player.py + 0.5, age: 0.55 };
+  state.pingCooldown = 6;
 }
 
 // Play the demo bot synchronously through the same step rules a player uses.
