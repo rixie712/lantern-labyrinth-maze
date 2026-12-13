@@ -34,7 +34,7 @@ const state = {
   particles: new ParticleField(),
   trail: [],
   elapsed: 0, score: 0, hearts: 3, keysHeld: 0, keysFound: 0, gemsCollected: 0, frozen: false,
-  lightRadius: 4.6, lightBoost: 0,
+  lightRadius: 5.3, lightBoost: 0,
   invulnerable: 0, sparkTimer: 0,
   bestLevel: loadBestLevel(),
   camera: { x: 0, y: 0 },
@@ -280,7 +280,7 @@ function updateGame(dt) {
   state.elapsed += dt;
   state.invulnerable = Math.max(0, state.invulnerable - dt);
   state.lightBoost = Math.max(0, state.lightBoost - dt);
-  state.lightRadius = state.lightBoost > 0 ? 6.4 : 4.6;
+  state.lightRadius = state.lightBoost > 0 ? 7.1 : 5.3;
 
   const dashing = heldKeys.has("ShiftLeft") || heldKeys.has("ShiftRight");
   if (state.demo) demoBot.nextStep(state, isWalkable, dt);

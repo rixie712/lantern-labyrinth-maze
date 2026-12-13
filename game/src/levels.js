@@ -3,11 +3,16 @@
 // Walls are deep and saturated, floors a lighter stone, so corridors read
 // instantly even shrunk to a thumbnail.
 export const LEVEL_THEMES = [
-  { name: "The Sunken Library", wall: "#1e2a5e", wallTop: "#5a6fc0", floor: "#3d4c94", accent: "#ffc94d" },
-  { name: "Mosslight Tunnels", wall: "#143d2c", wallTop: "#45a37f", floor: "#2f7355", accent: "#a8ffb0" },
-  { name: "The Ember Vaults", wall: "#3d1a24", wallTop: "#c06a3a", floor: "#7a4a30", accent: "#ffb52e" },
-  { name: "Frostbound Halls", wall: "#14334d", wallTop: "#5aa8c0", floor: "#2f6b8a", accent: "#7df0ff" },
-  { name: "The Violet Deep", wall: "#25124d", wallTop: "#7f5ac0", floor: "#4d348a", accent: "#e08aff" },
+  // Indigo library stone against warm parchment floors and gold trim.
+  { name: "The Sunken Library", wall: "#252c66", wallTop: "#7d8fe0", floor: "#b98a52", floorAlt: "#a57944", carpet: "#7a2e4d", accent: "#ffc94d" },
+  // Deep moss walls, sandy stone paths, teal-green carpet runners.
+  { name: "Mosslight Tunnels", wall: "#123f2c", wallTop: "#4dbb8a", floor: "#b39a5e", floorAlt: "#a0874d", carpet: "#1d6b5a", accent: "#a8ffb0" },
+  // Charred ember walls over glowing copper-toned stone.
+  { name: "The Ember Vaults", wall: "#431d26", wallTop: "#e08a4a", floor: "#c0854a", floorAlt: "#a96f3a", carpet: "#8a2f2b", accent: "#ffb52e" },
+  // Midnight-ice walls with pale frost floors and a sapphire runner.
+  { name: "Frostbound Halls", wall: "#173d63", wallTop: "#7fc9e8", floor: "#9fc3d4", floorAlt: "#88aec2", carpet: "#2b4d8f", accent: "#7df0ff" },
+  // Violet crystal walls, warm amber floors, plum carpet.
+  { name: "The Violet Deep", wall: "#2f1763", wallTop: "#a67fe8", floor: "#bb8c58", floorAlt: "#a57947", carpet: "#5e2a72", accent: "#e08aff" },
 ];
 
 export function themeForLevel(level) {
